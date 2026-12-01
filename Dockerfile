@@ -151,4 +151,7 @@ ENV PREF_UI_PORT=80 \
 VOLUME ["/data"]
 EXPOSE 53/tcp 53/udp 80/tcp 9099/tcp
 
+# 清理构建机私网 DNS，避免把宿主网关打进公开镜像
+RUN sed -i "/192\.168\.6\.254/d" /etc/resolv.conf 2>/dev/null || true
+
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
