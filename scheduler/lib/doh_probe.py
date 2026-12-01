@@ -199,6 +199,53 @@ def _attempt(ip, host, port, scheme, path, qname, timeout):
     return True, "", rcode, ans, int((time.time() - t0) * 1000)
 
 
+def _429_burst(ip, host, port, scheme, path, timeout, n=4):
+    """并发补发 n 个请求探测高并发限流；任一 HTTP 429 即判定该上游临时限流。
+
+    单发探测撞不上只在真实流量下触发的 429。这里在单发成功后同时发
+    n 个轻量请求模拟瞬时并发；命中 429 就返回 True，由 probe() 判
+    ok=False —— doh_watch 不会把它放进 alive，等于临时不用；候选池文件
+    不动，下一轮限流解除后自动切回。
+    """
+    # 补发探测只做限流判定，别把整轮扫描拖慢；单发探测仍用原来的 5 秒。
+    timeout = max(0.2, min(float(timeout or 2.0), 2.0))
+    n = max(1, int(n or 4))
+    body, qid = _wire_query("www.baidu.com")
+    req = (
+        "POST %s HTTP/1.1\r\n"
+        "Host: %s\r\n"
+        "User-Agent: mosdns-ui/probe\r\n"
+        "Accept: application/dns-message\r\n"
+        "Content-Type: application/dns-message\r\n"
+        "Content-Length: %d\r\n"
+        "Connection: close\r\n\r\n" % (path, host, len(body))
+    ).encode() + body
+
+    def one():
+        sock = None
+        try:
+            sock = socket.create_connection((ip, port), timeout=timeout)
+            if scheme == "https":
+                ctx = ssl.create_default_context()
+                ctx.check_hostname = False
+                ctx.verify_mode = ssl.CERT_NONE
+                sock = ctx.wrap_socket(sock, server_hostname=host)
+            sock.settimeout(timeout)
+            sock.sendall(req)
+            raw = sock.recv(4096)
+            status, _ = _http_body(raw)
+            return status == 429 or raw[:12].startswith(b"HTTP/1.1 429") or raw[:12].startswith(b"HTTP/1.0 429")
+        except Exception:
+            return False
+        finally:
+            try:
+                sock.close()
+            except Exception:
+                pass
+
+    with ThreadPoolExecutor(max_workers=n) as ex:
+        return any(ex.map(lambda _: one(), range(n)))
+
 def probe(entry, qname=DEFAULT_QNAME, timeout=DEFAULT_TIMEOUT):
     """探测一条上游，永远返回 dict，不抛异常。
 
@@ -238,6 +285,9 @@ def probe(entry, qname=DEFAULT_QNAME, timeout=DEFAULT_TIMEOUT):
         ok, err, rcode, ans, ms = _attempt(ip, host, port, u.scheme, path, qname, timeout)
         res["ip"] = ip
         if ok:
+            if _429_burst(ip, host, port, u.scheme, path, timeout):
+                res.update({"ok": False, "err": "HTTP 429 限流（临时不用，候选保留）", "rcode": None, "answers": 0, "ms": ms})
+                return res
             res.update({"ok": True, "err": "", "rcode": rcode, "answers": ans, "ms": ms})
             return res
         errs.append("%s: %s" % (ip, err))
