@@ -118,11 +118,13 @@
   nav a[data-view=logs]{--tint:226,168,74}
   nav a[data-view=config]{--tint:154,128,246}
   nav a[data-view=source]{--tint:70,196,200}
+  nav a[data-view=dl]{--tint:248,113,113}
   nav a[data-view=overview] i{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3C/svg%3E")}
   nav a[data-view=logs] i{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='16' y1='13' x2='8' y2='13'/%3E%3Cline x1='16' y1='17' x2='8' y2='17'/%3E%3C/svg%3E")}
   nav a[data-view=diag] i{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-4l-3 9L9 3l-3 9H2'/%3E%3C/svg%3E")}
   nav a[data-view=config] i{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='4' y1='21' x2='4' y2='14'/%3E%3Cline x1='4' y1='10' x2='4' y2='3'/%3E%3Cline x1='12' y1='21' x2='12' y2='12'/%3E%3Cline x1='12' y1='8' x2='12' y2='3'/%3E%3Cline x1='20' y1='21' x2='20' y2='16'/%3E%3Cline x1='20' y1='12' x2='20' y2='3'/%3E%3Cline x1='1' y1='14' x2='7' y2='14'/%3E%3Cline x1='9' y1='8' x2='15' y2='8'/%3E%3Cline x1='17' y1='16' x2='23' y2='16'/%3E%3C/svg%3E")}
   nav a[data-view=source] i{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='5' rx='9' ry='3'/%3E%3Cpath d='M21 12c0 1.66-4 3-9 3s-9-1.34-9-3'/%3E%3Cpath d='M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5'/%3E%3C/svg%3E")}
+  nav a[data-view=dl] i{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v12m0 0l-4-4m4 4l4-4'/%3E%3Cpath d='M4 17v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3'/%3E%3C/svg%3E")}
   .side-foot{margin-top:auto;padding:12px 4px 2px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--border)}
   .sflink{
     display:flex;align-items:center;gap:11px;padding:10px 10px;border-radius:11px;cursor:pointer;
@@ -986,6 +988,56 @@
     .listauto select{min-height:40px;flex:1 1 120px;min-width:0}
     .listauto #lstHint{flex:1 1 100%}
   }
+  .dl-mask{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999}
+  .dl-mask[hidden]{display:none}
+  .dl-modal{width:min(520px,calc(100vw - 32px));max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+  .dl-modal h3{margin:0 0 14px}
+  .dl-modal .field{margin-bottom:10px}
+  .dl-modal .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+  .dl-modal input,.dl-modal select{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--text);box-sizing:border-box}
+  .dl-modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+  /* ===== Technitium 风格仪表盘（概况页） ===== */
+  .dash{display:flex;flex-direction:column;gap:14px}
+  .dash-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .dash-range{display:inline-flex;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:3px;gap:2px}
+  .dash-range button{border:0;background:transparent;color:var(--muted);font-size:12.5px;padding:6px 12px;border-radius:7px}
+  .dash-range button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18);font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{position:relative;border-radius:12px;padding:14px 16px;color:#fff;overflow:hidden;min-height:92px;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+  .kpi:after{content:"";position:absolute;right:-18px;top:-18px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .kpi .k-t{font-size:13px;opacity:.94;font-weight:500;position:relative;z-index:1}
+  .kpi .k-v{font-size:27px;font-weight:700;line-height:1.15;margin-top:6px;position:relative;z-index:1;font-variant-numeric:tabular-nums}
+  .kpi .k-v small{font-size:13px;font-weight:500;opacity:.92;margin-left:3px}
+  .kpi .k-s{font-size:11.5px;opacity:.86;margin-top:3px;position:relative;z-index:1}
+  .kpi.g1{background:linear-gradient(135deg,#5aa9ff,#2f6fe4)}
+  .kpi.g2{background:linear-gradient(135deg,#ff7676,#d6384a)}
+  .kpi.g3{background:linear-gradient(135deg,#3ddc97,#159f73)}
+  .kpi.g4{background:linear-gradient(135deg,#3fd0dd,#178fa8)}
+  .kpi.g5{background:linear-gradient(135deg,#ab8cf6,#7551dc)}
+  .kpi.g6{background:linear-gradient(135deg,#fcbf3c,#dd8f16)}
+  .kpi.g7{background:linear-gradient(135deg,#f57ab6,#d14487)}
+  .kpi.g8{background:linear-gradient(135deg,#fb9a52,#df6b18)}
+  .dc-chart svg{display:block;width:100%;height:auto}
+  .dc-chart .grid-l{stroke:var(--border);stroke-width:1}
+  .dc-chart .axis-t{fill:var(--muted);font-size:11px}
+  .dc-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .dc-3 .card h3{font-size:14px;margin-bottom:12px}
+  .dc-donut{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .dc-donut svg{width:118px;height:118px;flex:0 0 118px}
+  .dc-donut .lg{flex:1;min-width:110px;display:flex;flex-direction:column;gap:5px}
+  .dc-donut .lg div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .dc-donut .lg i{width:9px;height:9px;border-radius:2px;flex:0 0 9px}
+  .dc-donut .lg b{margin-left:auto;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+  .dc-top table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .dc-top td{padding:5px 0;border-bottom:1px solid var(--border)}
+  .dc-top tr:last-child td{border-bottom:0}
+  .dc-top td.n{width:22px;color:var(--muted)}
+  .dc-top td.name{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text);word-break:break-all}
+  .dc-top td.val{width:58px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .dc-empty{color:var(--muted);font-size:13px;padding:14px 0;text-align:center}
+  @media(max-width:1200px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:820px){.dc-3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1047,6 +1099,7 @@
       <a data-view="logs"><i></i><span>日志</span></a>
       <a data-view="config"><i></i><span>配置</span></a>
       <a data-view="source"><i></i><span>源</span></a>
+      <a data-view="dl"><i></i><span>下载器</span></a>
     </nav>
     <div class="side-foot">
       <a class="sflink" id="sideTheme"><i></i><span>外观设置</span><em id="sideThemeVal">暗</em></a>
@@ -1080,6 +1133,34 @@
           <span class="pill" style="margin-left:auto">
             <button class="btn primary" id="btnRunAll">立即测试</button>
           </span>
+        </div>
+
+        <!-- Technitium 风格仪表盘：数据全部来自 /api/qlog，不改后端 -->
+        <div class="dash" id="dashBoard">
+          <div class="dash-bar">
+            <h3 style="margin:0">查询仪表盘 <span class="hint" style="font-weight:400;margin-left:6px">基于最近查询日志</span></h3>
+            <div class="dash-range" id="dashRange">
+              <button data-min="15" class="on">最近 15 分钟</button>
+              <button data-min="60">最近 1 小时</button>
+              <button data-min="360">最近 6 小时</button>
+              <button data-min="1440">最近 24 小时</button>
+            </div>
+          </div>
+          <div class="kpis" id="dashKpis"></div>
+          <div class="card">
+            <div class="flexhead"><h3>查询速率趋势</h3><span class="hint" style="margin:0" id="dashTrendHint">每分钟查询数</span></div>
+            <div class="dc-chart" id="dashTrend"></div>
+          </div>
+          <div class="dc-3">
+            <div class="card"><h3>查询类型分布</h3><div class="dc-donut" id="dashType"></div></div>
+            <div class="card"><h3>应答来源分布</h3><div class="dc-donut" id="dashSrc"></div></div>
+            <div class="card"><h3>查询状态分布</h3><div class="dc-donut" id="dashStatus"></div></div>
+          </div>
+          <div class="dc-3">
+            <div class="card"><h3>Top 查询域名</h3><div class="dc-top" id="dashTopDomain"></div></div>
+            <div class="card"><h3>Top 客户端</h3><div class="dc-top" id="dashTopClient"></div></div>
+            <div class="card"><h3>Top 慢查询</h3><div class="dc-top" id="dashTopSlow"></div></div>
+          </div>
         </div>
 
         <!-- 运行信息：清单、上游、版本三块。
@@ -1631,11 +1712,80 @@
           <pre class="preview" id="listPreview" hidden></pre>
         </div>
       </section>
+
+      <!-- 下载器联动（只识别 / 报告，不做任何自动拦截或改 DNS） -->
+      <section class="view" id="view-dl">
+        <div class="status-strip">
+          <span class="pill"><span class="led" id="dlLedSaved"></span>已登记下载器 <b id="dlCount">0</b></span>
+          <span class="pill">上次扫描 <b id="dlScanTime">-</b></span>
+          <span class="pill" id="dlScanProg">空闲</span>
+          <span class="pill" style="margin-left:auto">
+            <button class="btn primary" id="btnDlScan">扫描全部 tracker</button>
+          </span>
+        </div>
+        <p class="muted" style="margin:0 0 14px;font-size:13px">
+          只做识别与报告：登记你的 TR / qB 下载器，扫描它们全部 tracker 的报错并归类统计。
+          本模块不会修改任何 DNS 规则、不会拦截任何域名，处理动作完全由你手动决定。
+        </p>
+
+        <div class="grid c2">
+          <div class="card">
+            <h3>已登记的下载器</h3>
+            <div id="dlItems"><div class="muted" style="font-size:13px">加载中…</div></div>
+          </div>
+          <div class="card">
+            <h3>添加下载器</h3>
+            <div class="field"><label>类型</label>
+              <select id="dlType" style="width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--text)">
+                <option value="qbittorrent" selected>qBittorrent</option>
+                <option value="transmission">Transmission</option>
+              </select>
+            </div>
+            <div class="field"><label>名称（备注）</label><input id="dlName"></div>
+            <div class="field"><label>地址（含端口）</label><input id="dlEndpoint"></div>
+            <div class="field"><label>用户名</label><input id="dlUser"></div>
+            <div class="field"><label>密码</label><input id="dlPass" type="password"></div>
+            <div class="field" id="dlRpcWrap"><label>RPC 路径（仅 Transmission）</label><input id="dlRpc" value="/transmission/rpc"></div>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <button class="btn" id="btnDlTest">测试连接</button>
+              <button class="btn primary" id="btnDlAdd">添加</button>
+            </div>
+            <div class="muted" id="dlTestMsg" style="font-size:12.5px;margin-top:8px;min-height:16px"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3>下载器扫描报告 <span class="muted" style="font-weight:400;font-size:12.5px">（每个下载器分开显示报错与流量）</span></h3>
+          <div id="dlPerDl"><div class="muted" style="font-size:13px">尚未扫描，点右上角「扫描全部 tracker」开始。</div></div>
+        </div>
+      </section>
     </div>
   </main>
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div id="dlEditMask" class="dl-mask" hidden>
+  <div class="dl-modal">
+    <h3>修改下载器</h3>
+    <input type="hidden" id="dlEditId">
+    <div class="field"><label>类型</label>
+      <select id="dlEditType">
+        <option value="transmission">Transmission</option>
+        <option value="qbittorrent">qBittorrent</option>
+      </select>
+    </div>
+    <div class="field"><label>名称（备注）</label><input id="dlEditName"></div>
+    <div class="field"><label>地址（含端口）</label><input id="dlEditEndpoint"></div>
+    <div class="field"><label>用户名</label><input id="dlEditUser"></div>
+    <div class="field"><label>密码（不改请留空）</label><input id="dlEditPass" type="password" value=""></div>
+    <div class="field"><label>RPC 路径（仅 Transmission）</label><input id="dlEditRpc"></div>
+    <div class="acts">
+      <button class="btn" id="dlEditCancel">取消</button>
+      <button class="btn primary" id="dlEditSave">保存</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -1774,15 +1924,16 @@
     $$(".view").forEach(function(s){ s.classList.remove("active"); });
     var el = document.getElementById("view-" + v);
     if (el) el.classList.add("active");
-    var titles = {overview:"概况",diag:"监测",logs:"日志",config:"配置",source:"源"};
+    var titles = {overview:"概况",diag:"监测",logs:"日志",config:"配置",source:"源",dl:"下载器"};
     $("#viewTitle").textContent = titles[v] || v;
     clearTimers();
     speedIdle();
     if (v === "logs") { fitLogBox(); loadLogs(); state.timers.push(setInterval(loadLogs, 3000)); }
     if (v === "source") { loadSources(); loadLists(); }
     if (v === "config") { loadStatus(); loadSchedule(); }
-    if (v === "overview") { loadStatus(); state.timers.push(setInterval(loadStatus, 5000)); }
+    if (v === "overview") { window._dashLast = 0; loadStatus(); state.timers.push(setInterval(loadStatus, 5000)); }
     if (v === "diag") { diagUpFetch(false); }
+    if (v === "dl") { dlLoadAll(); state.timers.push(setInterval(dlLoadReport, 30000)); }
   }
   $("#nav").addEventListener("click", function(e){
     var a = e.target.closest("a[data-view]");
@@ -2589,6 +2740,13 @@
       upRenderScan(s.doh_scan);
       loadQLive();
       loadCache();
+      // 仪表盘较重（拉 4000 条明细），节流到 15 秒一次，且仅在概况页可见时刷新
+      var now = Date.now();
+      if (window._dashLast === undefined || now - window._dashLast > 15000) {
+        window._dashLast = now;
+        var ov = $("#view-overview");
+        if (ov && ov.classList.contains("active")) renderDashboard(s);
+      }
     }).catch(function(){});
   }
 
@@ -2852,6 +3010,209 @@
        不再被同一批域名反复刷屏；条数给满，超出的部分由框内滚动看。 */
     return api("/api/qlog?n=2000&uniq=1&resolve=40").then(renderQLive).catch(function(){});
   }
+
+  /* ---------- Technitium 风格仪表盘 ---------- */
+  var DASH_PAL = ["#5aa9ff","#ff7676","#3ddc97","#3fd0dd","#ab8cf6","#fcbf3c","#f57ab6","#fb9a52"];
+  var dashRange = 15;              // 当前时间窗（分钟）
+  var dashItems = [];              // 最近一次拉到的原始 qlog 明细（未去重）
+
+  function escHtml(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function clockToSec(t){
+    if (!t) return null;
+    var p = String(t).split(":");
+    if (p.length < 2) return null;
+    var h = parseInt(p[0],10), m = parseInt(p[1],10), s = p.length>2 ? parseInt(p[2],10) : 0;
+    if (isNaN(h)||isNaN(m)) return null;
+    return h*3600 + m*60 + (isNaN(s)?0:s);
+  }
+  /* 按“最近 N 分钟”过滤。日志只有时分秒、没有日期，跨零点时用回绕处理。 */
+  function dashWindow(items, min){
+    var now = null;
+    items.forEach(function(x){ var s = clockToSec(x.time); if (s !== null) now = Math.max(now === null ? s : now, s); });
+    if (now === null) return items;
+    var from = now - min*60;
+    return items.filter(function(x){
+      var s = clockToSec(x.time);
+      if (s === null) return false;
+      if (from < 0) return s <= now || s >= 86400 + from;   // 跨零点回绕
+      return s >= from && s <= now;
+    });
+  }
+  function countBy(items, key){
+    var m = {};
+    items.forEach(function(x){
+      var k = (typeof key === "function" ? key(x) : x[key]);
+      if (k === undefined || k === null || k === "") return;
+      k = String(k); m[k] = (m[k]||0) + 1;
+    });
+    return Object.keys(m).map(function(k){ return {k:k, v:m[k]}; }).sort(function(a,b){ return b.v-a.v; });
+  }
+  function kpiCard(g, title, val, unit, sub){
+    return '<div class="kpi '+g+'"><div class="k-t">'+escHtml(title)+'</div>'+
+      '<div class="k-v">'+escHtml(val)+(unit?'<small>'+escHtml(unit)+'</small>':'')+'</div>'+
+      (sub?'<div class="k-s">'+escHtml(sub)+'</div>':'')+'</div>';
+  }
+  function renderKpis(items, full){
+    var box = $("#dashKpis"); if (!box) return;
+    var total = items.length;
+    var failed = items.filter(function(x){ return x.rcode !== 0 && x.rcode !== null && x.rcode !== undefined; }).length;
+    var cached = items.filter(function(x){ return x.cached; }).length;
+    var hit = items.filter(function(x){ return x.pref; }).length;
+    var domains = countBy(items, "qname").length;
+    var clients = countBy(items, "client").length;
+    var vals = items.map(function(x){ return x.ms; }).filter(function(v){ return v !== null && v !== undefined; });
+    var avg = vals.length ? (vals.reduce(function(a,b){return a+b;},0)/vals.length).toFixed(1) : "—";
+    var pct = function(n){ return total ? (n*100/total).toFixed(1) : "0"; };
+    box.innerHTML =
+      kpiCard("g1","查询总数",total,"次","窗口内全部查询") +
+      kpiCard("g2","优选命中",hit,"次",pct(hit)+"% 走本地 hosts") +
+      kpiCard("g3","缓存命中",cached,"次",pct(cached)+"% 免上游解析") +
+      kpiCard("g4","失败查询",failed,"次",pct(failed)+"% 非正常应答") +
+      kpiCard("g5","解析域名",domains,"个","不同域名数") +
+      kpiCard("g6","平均耗时",avg,"ms","越低越流畅") +
+      kpiCard("g7","客户端",clients,"个","有查询的内网设备") +
+      kpiCard("g8","优选规则",(full&&full.pref_total_domains)||0,"条",(full&&full.domains)||0+" 个域名在库");
+  }
+
+  /* 纯 SVG 折线图：按分钟聚合查询数，画总查询 + 失败两条线 */
+  function renderTrend(items){
+    var box = $("#dashTrend"); if (!box) return;
+    if (!items.length){ box.innerHTML = '<div class="dc-empty">该时间窗内没有查询记录</div>'; return; }
+    var buckets = {};
+    items.forEach(function(x){
+      var sec = clockToSec(x.time); if (sec === null) return;
+      var k = Math.floor(sec/60)*60;
+      if (!buckets[k]) buckets[k] = {k:k, total:0, fail:0};
+      buckets[k].total++;
+      if (x.rcode!==0 && x.rcode!==null && x.rcode!==undefined) buckets[k].fail++;
+    });
+    var pts = Object.keys(buckets).map(function(k){return buckets[k];}).sort(function(a,b){return a.k-b.k;});
+    if (pts.length < 2){ box.innerHTML = '<div class="dc-empty">时间跨度不足，暂无趋势</div>'; return; }
+    var W = 900, H = 220, PL = 44, PR = 12, PT = 14, PB = 28;
+    var iw = W-PL-PR, ih = H-PT-PB;
+    var maxV = Math.max.apply(null, pts.map(function(p){return p.total;})) || 1;
+    var x = function(i){ return PL + (pts.length===1?iw/2:i*iw/(pts.length-1)); };
+    var y = function(v){ return PT + ih - (v/maxV)*ih; };
+    var lw = "rgba(59,142,234,.10)";
+    var svg = '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
+    // 网格 + Y 轴刻度
+    for (var g=0; g<=4; g++){
+      var gv = maxV*g/4, gy = y(gv);
+      svg += '<line class="grid-l" x1="'+PL+'" y1="'+gy+'" x2="'+(W-PR)+'" y2="'+gy+'"/>';
+      svg += '<text class="axis-t" x="'+(PL-8)+'" y="'+(gy+4)+'" text-anchor="end">'+Math.round(gv)+'</text>';
+    }
+    // 两个系列
+    function pathOf(field){
+      return pts.map(function(p,i){ return (i?'L':'M')+x(i).toFixed(1)+' '+y(p[field]).toFixed(1); }).join(' ');
+    }
+    var totalPath = pathOf("total"), failPath = pathOf("fail");
+    svg += '<path d="'+totalPath+' L'+x(pts.length-1).toFixed(1)+' '+(PT+ih)+' L'+x(0).toFixed(1)+' '+(PT+ih)+' Z" fill="'+lw+'"/>';
+    svg += '<path d="'+totalPath+'" fill="none" stroke="#3b8eea" stroke-width="2" stroke-linejoin="round"/>';
+    svg += '<path d="'+failPath+'" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linejoin="round"/>';
+    // X 轴：每隔几个点标一个时间
+    var step = Math.ceil(pts.length/8);
+    pts.forEach(function(p,i){
+      if (i%step===0 || i===pts.length-1){
+        var h = Math.floor(p.k/3600)%24, m = Math.floor(p.k%3600/60);
+        var lab = (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+        svg += '<text class="axis-t" x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+lab+'</text>';
+      }
+    });
+    svg += '</svg>';
+    svg += '<div style="display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:6px">'+
+      '<span><i style="display:inline-block;width:10px;height:3px;background:#3b8eea;vertical-align:middle;margin-right:5px"></i>总查询</span>'+
+      '<span><i style="display:inline-block;width:10px;height:3px;background:#f85149;vertical-align:middle;margin-right:5px"></i>失败</span></div>';
+    box.innerHTML = svg;
+    if ($("#dashTrendHint")) $("#dashTrendHint").textContent = pts.length + " 个分钟采样点";
+  }
+
+  /* 纯 SVG 环形图（甜甜圈） */
+  function donutSvg(rows, total){
+    var R = 42, C = 2*Math.PI*R, sw = 14;
+    var svg = '<svg viewBox="0 0 118 118"><g transform="rotate(-90 59 59)">';
+    svg += '<circle cx="59" cy="59" r="'+R+'" fill="none" stroke="var(--panel2)" stroke-width="'+sw+'"/>';
+    var acc = 0;
+    rows.forEach(function(r,i){
+      var frac = total ? r.v/total : 0;
+      var len = frac*C;
+      if (len <= 0) return;
+      svg += '<circle cx="59" cy="59" r="'+R+'" fill="none" stroke="'+DASH_PAL[i%DASH_PAL.length]+'" stroke-width="'+sw+'"'+
+        ' stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-acc).toFixed(2)+'"/>';
+      acc += len;
+    });
+    svg += '</g><text x="59" y="56" text-anchor="middle" fill="var(--text)" font-size="20" font-weight="700">'+total+'</text>'+
+      '<text x="59" y="72" text-anchor="middle" fill="var(--muted)" font-size="10">总计</text></svg>';
+    return svg;
+  }
+  function renderDonut(boxId, rows, total){
+    var box = $(boxId); if (!box) return;
+    if (!total){ box.innerHTML = '<div class="dc-empty">暂无数据</div>'; return; }
+    var legend = rows.map(function(r,i){
+      return '<div><i style="background:'+DASH_PAL[i%DASH_PAL.length]+'"></i><span>'+escHtml(r.k)+'</span><b>'+r.v+' ('+(r.v*100/total).toFixed(1)+'%)</b></div>';
+    }).join("");
+    box.innerHTML = donutSvg(rows, total) + '<div class="lg">'+legend+'</div>';
+  }
+  function topTable(rows, total){
+    if (!rows.length) return '<div class="dc-empty">暂无数据</div>';
+    var top = rows.slice(0,8);
+    return '<table><tbody>' + top.map(function(r,i){
+      var name = r.k.length>30 ? r.k.slice(0,28)+'…' : r.k;
+      var pct = total ? (r.v*100/total).toFixed(1) : "0";
+      return '<tr><td class="n">'+(i+1)+'</td><td class="name" title="'+escHtml(r.k)+'">'+escHtml(name)+'</td>'+
+        '<td class="val">'+r.v+' · '+pct+'%</td></tr>';
+    }).join("") + '</tbody></table>';
+  }
+
+  function renderDashboard(full){
+    full = full || {};
+    // 拉未去重的全量明细（uniq=0），这样时间窗和分布统计都是真实次数
+    return api("/api/qlog?n=4000").then(function(d){
+      dashItems = (d && d.items) || [];
+      var items = dashWindow(dashItems, dashRange);
+      renderKpis(items, d || {});
+      renderTrend(items);
+      renderDonut("#dashType", countBy(items,"qtype"), items.length);
+      // 应答来源：优选命中 / 缓存 / 上游
+      var prefN = items.filter(function(x){return x.pref;}).length;
+      var cacheN = items.filter(function(x){return x.cached && !x.pref;}).length;
+      var upN = items.length - prefN - cacheN;
+      renderDonut("#dashSrc", [
+        {k:"优选 hosts",v:prefN},{k:"缓存",v:cacheN},{k:"上游 DNS",v:Math.max(0,upN)}
+      ], items.length);
+      var okN = items.filter(function(x){return x.rcode===0||x.rcode===null||x.rcode===undefined;}).length;
+      renderDonut("#dashStatus", [
+        {k:"正常",v:okN},{k:"失败",v:items.length-okN}
+      ], items.length);
+      var tb = $("#dashTopDomain"); if (tb) tb.innerHTML = topTable(countBy(items,"qname"), items.length);
+      var tc = $("#dashTopClient"); if (tc) tc.innerHTML = topTable(countBy(items,"client"), items.length);
+      var ts = $("#dashTopSlow"); if (ts) {
+        var slow = items.filter(function(x){return x.ms!==null&&x.ms!==undefined;})
+          .sort(function(a,b){return b.ms-a.ms;}).slice(0,8)
+          .map(function(x){return {k:x.qname, v:Math.round(x.ms)+" ms"};});
+        var slowRows = slow.map(function(x){return {k:x.k, v:1, label:x.v};});
+        if (!slow.length) ts.innerHTML = '<div class="dc-empty">暂无数据</div>';
+        else ts.innerHTML = '<table><tbody>'+slow.map(function(x,i){
+          var name = x.k.length>26?x.k.slice(0,24)+'…':x.k;
+          return '<tr><td class="n">'+(i+1)+'</td><td class="name" title="'+escHtml(x.k)+'">'+escHtml(name)+
+            '</td><td class="val">'+escHtml(x.label)+'</td></tr>';
+        }).join("")+'</tbody></table>';
+      }
+    }).catch(function(){});
+  }
+
+  /* 时间窗按钮绑定（只绑一次） */
+  $$("#dashRange button").forEach(function(b){
+    b.addEventListener("click", function(){
+      $$("#dashRange button").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      dashRange = parseInt(b.getAttribute("data-min"),10) || 15;
+      renderDashboard();
+    });
+  });
 
   /* ---------- 缓存与日志 ---------- */
   function fmtBytes(n){
@@ -4377,6 +4738,211 @@
   if (_dl) _dl.addEventListener("click", delGithubToken);
   var _ri = $("#ghRateInfo"); if (_ri) _ri.style.cursor = "pointer";
   if (_ri) _ri.addEventListener("click", function(){ loadGhRate(); });
+
+  /* ================= 下载器联动模块（只识别/报告） ================= */
+  function dlEsc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function dlFmtTime(ts){
+    if(!ts) return "-";
+    var d=new Date(ts*1000), p=function(n){return n<10?"0"+n:""+n;};
+    return (d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+  }
+  function dlLoadAll(){ dlLoadItems(); dlLoadReport(); dlPollScan(); }
+
+  function dlLoadItems(){
+    api("/api/dl/list").then(function(r){
+      var items = r.items || [];
+      var box = $("#dlItems");
+      $("#dlCount").textContent = items.length;
+      if (!items.length){ box.innerHTML = '<div class="muted" style="font-size:13px">还没有下载器，请在右侧添加。</div>'; return; }
+      var html = "";
+      items.forEach(function(it){
+        var t = it.type === "qbittorrent" ? "qBittorrent" : "Transmission";
+        html += '<div class="rowline" style="align-items:flex-start">'
+          + '<div style="flex:1;min-width:180px">'
+          + '<div style="font-weight:600">'+dlEsc(it.name)+'</div>'
+          + '<div class="muted" style="font-size:12.5px">'+t+' · '+dlEsc(it.endpoint)
+          + (it.username?(' · 用户 '+dlEsc(it.username)):'')+'</div></div>'
+          + '<button class="btn" data-dlmove="'+dlEsc(it.id)+'" data-dldir="-1" style="padding:6px 9px" title="上移">▲</button>'
+          + '<button class="btn" data-dlmove="'+dlEsc(it.id)+'" data-dldir="1" style="padding:6px 9px" title="下移">▼</button>'
+          + '<button class="btn" data-dltest="'+dlEsc(it.id)+'" style="padding:6px 10px">测试</button>'
+          + '<button class="btn" data-dledit="'+dlEsc(it.id)+'" style="padding:6px 10px">修改</button>'
+          + '<button class="btn" data-dldel="'+dlEsc(it.id)+'" style="padding:6px 10px;border-color:var(--red);color:var(--red)">删除</button>'
+          + '</div>';
+      });
+      box.innerHTML = html;
+      $$("[data-dldel]").forEach(function(b){ b.addEventListener("click", function(){
+        if(!confirm("确定删除这个下载器登记？（不会动下载器本身）")) return;
+        api("/api/dl/del",{method:"POST",body:{id:b.getAttribute("data-dldel")}})
+          .then(function(){ toast("已删除"); dlLoadItems(); }).catch(function(e){ toast("删除失败："+e.message); });
+      }); });
+      $$("[data-dltest]").forEach(function(b){ b.addEventListener("click", function(){
+        toast("测试中…");
+        api("/api/dl/test",{method:"POST",body:{id:b.getAttribute("data-dltest")}})
+          .then(function(r){ toast(r.ok?("连接成功"):("连接失败："+r.msg)); })
+          .catch(function(e){ toast("测试失败："+e.message); });
+      }); });
+      $$("[data-dlmove]").forEach(function(b){ b.addEventListener("click", function(){
+        api("/api/dl/move",{method:"POST",body:{id:b.getAttribute("data-dlmove"),dir:parseInt(b.getAttribute("data-dldir"),10)}})
+          .then(function(r){ if(!r.moved) toast("已经在边缘了"); dlLoadItems(); dlLoadReport(); })
+          .catch(function(e){ toast("排序失败："+e.message); });
+      }); });
+      $$("[data-dledit]").forEach(function(b){ b.addEventListener("click", function(){
+        var id = b.getAttribute("data-dledit");
+        api("/api/dl/list").then(function(r){
+          var it = (r.items||[]).filter(function(x){ return x.id===id; })[0];
+          if (!it) return;
+          $("#dlEditId").value = it.id || "";
+          $("#dlEditType").value = it.type || "transmission";
+          $("#dlEditName").value = it.name || "";
+          $("#dlEditEndpoint").value = it.endpoint || "";
+          $("#dlEditUser").value = it.username || "";
+          $("#dlEditPass").value = "";
+          $("#dlEditRpc").value = it.rpc_url || "/transmission/rpc";
+          $("#dlEditMask").hidden = false;
+        }).catch(function(e){ toast("读取失败："+e.message); });
+      }); });
+    }).catch(function(e){ $("#dlItems").textContent = "加载失败："+e.message; });
+  }
+
+  var dlEditMask = $("#dlEditMask");
+  if (dlEditMask) dlEditMask.addEventListener("click", function(e){
+    if (e.target === dlEditMask) dlEditMask.hidden = true;
+  });
+  var btnDlEditCancel = $("#dlEditCancel");
+  if (btnDlEditCancel) btnDlEditCancel.addEventListener("click", function(){ dlEditMask.hidden = true; });
+  var btnDlEditSave = $("#dlEditSave");
+  if (btnDlEditSave) btnDlEditSave.addEventListener("click", function(){
+    var body = {
+      id: $("#dlEditId").value,
+      type: $("#dlEditType").value,
+      name: $("#dlEditName").value.trim(),
+      endpoint: $("#dlEditEndpoint").value.trim(),
+      username: $("#dlEditUser").value.trim(),
+      rpc_url: $("#dlEditRpc").value.trim()
+    };
+    if (!body.endpoint){ toast("请填地址"); return; }
+    var pw = $("#dlEditPass").value;
+    if (pw) body.password = pw;
+    api("/api/dl/update",{method:"POST",body:body}).then(function(){
+      dlEditMask.hidden = true;
+      toast("已保存");
+      dlLoadItems(); dlLoadReport(); setTimeout(dlPollScan,300);
+    }).catch(function(e){ toast("保存失败："+e.message); });
+  });
+
+  function dlBytes(n){
+    n = Number(n)||0;
+    if (n < 1024) return n + " B";
+    var units = ["KB","MB","GB","TB","PB"], i = -1;
+    do { n = n / 1024; i++; } while (n >= 1024 && i < units.length - 1);
+    return n.toFixed(n >= 100 ? 1 : 2) + " " + units[i];
+  }
+  function dlTrafficPill(label, val, color){
+    return '<span class="pill"><span class="muted">'+label+'</span> <b style="color:'+(color||"var(--text)")+'">'+dlBytes(val)+'</b></span>';
+  }
+  function dlLoadReport(){
+    api("/api/dl/report").then(function(r){
+      $("#dlScanTime").textContent = dlFmtTime(r.scanned_at);
+      var box = $("#dlPerDl");
+      var dls = r.downloaders || [];
+      if (!dls.length){
+        box.innerHTML = '<div class="muted" style="font-size:13px">'+(r.scanned_at?("扫描完成，未发现下载器或没有可展示的数据。"):"尚未扫描。")+'</div>';
+        return;
+      }
+      var html = '<div class="muted" style="font-size:12.5px;margin-bottom:10px">共扫描 <b style="color:var(--text)">'+(r.downloader_count||dls.length)+'</b> 个下载器，合计 <b style="color:var(--red)">'+(r.total_errors||0)+'</b> 条报错。下面按下载器分开显示。</div>';
+      dls.forEach(function(d){
+        var tf = d.traffic || {};
+        var tname = d.type === "qbittorrent" ? "qBittorrent" : "Transmission";
+        var errLine = d.scan_error ? ('<div class="muted" style="font-size:12.5px;color:var(--red);margin-top:6px">扫描失败：'+dlEsc(d.scan_error)+'</div>') : '';
+        html += '<div class="card" style="margin-top:10px;background:var(--panel2)">'
+          + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+          + '<h3 style="margin:0">'+dlEsc(d.name)+'</h3>'
+          + '<span class="pill">'+tname+'</span>'
+          + '<span class="pill muted" style="font-size:12.5px">'+dlEsc(d.endpoint)+'</span>'
+          + '<span class="pill" style="margin-left:auto">报错 <b style="color:var(--red)">'+(d.total_errors||0)+'</b></span>'
+          + '</div>' + errLine
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'
+          + dlTrafficPill("当天上传", tf.day_upload, "var(--red)")
+          + dlTrafficPill("当天下载", tf.day_download, "var(--green)")
+          + dlTrafficPill("当月上传", tf.month_upload, "var(--red)")
+          + dlTrafficPill("当月下载", tf.month_download, "var(--green)")
+          + '</div>';
+        if (tf.note) html += '<div class="muted" style="font-size:12px;margin:-2px 0 8px">'+dlEsc(tf.note)+'</div>';
+        html += '<div class="muted" style="font-size:12.5px;margin:8px 0 4px">报错类型</div>';
+        var cats = d.categories || [];
+        if (!cats.length){
+          html += '<div class="muted" style="font-size:12.5px">'+(d.scan_error?"-":"未发现报错")+'</div>';
+        } else {
+          cats.forEach(function(c){
+            var top = (c.hosts||[]).slice(0,5).map(function(h){ return dlEsc(h.host)+' ('+h.count+')'; }).join('、');
+            html += '<div class="rowline" style="align-items:flex-start">'
+              + '<span class="pill" style="min-width:150px"><b style="color:var(--red)">'+dlEsc(c.category)+'</b> ×'+c.count+'</span>'
+              + '<span class="muted" style="font-size:12.5px;flex:1">'+top+'</span></div>';
+          });
+        }
+        html += '<div class="muted" style="font-size:12.5px;margin:10px 0 4px">报错 tracker 明细（按出现次数排序）</div>';
+        var hosts = d.hosts || [];
+        if (!hosts.length){
+          html += '<div class="muted" style="font-size:12.5px">'+(d.scan_error?"-":"无")+'</div>';
+        } else {
+          hosts.forEach(function(h){
+            var errs = (h.errors||[]).slice(0,2).map(function(e){ return dlEsc(e.error)+' ×'+e.count; }).join('<br>');
+            html += '<div class="rowline" style="align-items:flex-start">'
+              + '<div style="flex:1;min-width:200px"><div style="font-weight:600">'+dlEsc(h.host)+' <span class="muted" style="font-weight:400">×'+h.count+'</span></div>'
+              + '<div class="muted" style="font-size:12px;margin-top:3px">'+errs+'</div></div></div>';
+          });
+        }
+        html += '</div>';
+      });
+      box.innerHTML = html;
+    }).catch(function(e){ $("#dlPerDl").textContent = "加载报告失败："+e.message; });
+  }
+
+  function dlPollScan(){
+    api("/api/dl/scan-status").then(function(s){
+      var el = $("#dlScanProg");
+      if (s.running){ el.textContent = "扫描中：" + (s.progress||""); setTimeout(dlPollScan, 1500); }
+      else { el.textContent = s.error ? ("扫描失败："+s.error) : (s.progress||"空闲"); if(s.progress) dlLoadReport(); }
+    }).catch(function(){});
+  }
+
+  var dlTypeSel = $("#dlType"), dlRpcWrap = $("#dlRpcWrap");
+  if (dlTypeSel) dlTypeSel.addEventListener("change", function(){
+    if (dlRpcWrap) dlRpcWrap.style.display = dlTypeSel.value === "transmission" ? "" : "none";
+  });
+  if (dlTypeSel && dlRpcWrap) dlRpcWrap.style.display = dlTypeSel.value === "transmission" ? "" : "none";
+  var btnDlAdd = $("#btnDlAdd");
+  if (btnDlAdd) btnDlAdd.addEventListener("click", function(){
+    var body = { type: $("#dlType").value, name: $("#dlName").value.trim(),
+      endpoint: $("#dlEndpoint").value.trim(), username: $("#dlUser").value.trim(),
+      password: $("#dlPass").value, rpc_url: $("#dlRpc").value.trim() };
+    if (!body.endpoint){ toast("请填地址"); return; }
+    api("/api/dl/add",{method:"POST",body:body}).then(function(r){
+      toast("已添加："+(r.item&&r.item.name||"成功"));
+      $("#dlName").value=""; $("#dlPass").value="";
+      dlLoadItems();
+      dlLoadReport();
+      setTimeout(dlPollScan, 300);
+    }).catch(function(e){ toast("添加失败："+e.message); });
+  });
+  var btnDlTest = $("#btnDlTest");
+  if (btnDlTest) btnDlTest.addEventListener("click", function(){
+    var body = { type: $("#dlType").value, endpoint: $("#dlEndpoint").value.trim(),
+      username: $("#dlUser").value.trim(), password: $("#dlPass").value,
+      rpc_url: $("#dlRpc").value.trim() };
+    if (!body.endpoint){ toast("请填地址"); return; }
+    $("#dlTestMsg").textContent = "测试中…";
+    api("/api/dl/test",{method:"POST",body:body}).then(function(r){
+      $("#dlTestMsg").textContent = r.ok?("✓ "+r.msg):("✗ "+r.msg);
+    }).catch(function(e){ $("#dlTestMsg").textContent = "测试失败："+e.message; });
+  });
+  var btnDlScan = $("#btnDlScan");
+  if (btnDlScan) btnDlScan.addEventListener("click", function(){
+    api("/api/dl/scan",{method:"POST",body:{}}).then(function(){
+      toast("已开始扫描全部 tracker"); $("#dlScanProg").textContent="扫描中…"; setTimeout(dlPollScan, 1200);
+    }).catch(function(e){ toast("启动扫描失败："+e.message); });
+  });
 
 })();
 </script>
