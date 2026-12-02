@@ -113,6 +113,8 @@
     mask:var(--icon) center/contain no-repeat;
   }
   html[data-theme="light"] nav a i{background:rgba(var(--tint),.16)}
+  nav a[data-view=dashboard]{--tint:96,165,250}
+  nav a[data-view=dashboard] i{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='3' y1='3' x2='3' y2='21'/%3E%3Cline x1='3' y1='21' x2='21' y2='21'/%3E%3Crect x='7' y='11' width='3' height='7'/%3E%3Crect x='12' y='7' width='3' height='11'/%3E%3Crect x='17' y='13' width='3' height='5'/%3E%3C/svg%3E")}
   nav a[data-view=overview]{--tint:96,165,250}
   nav a[data-view=diag]{--tint:63,185,110}
   nav a[data-view=logs]{--tint:226,168,74}
@@ -1094,12 +1096,12 @@
       <div class="sb-name"><b>MosDNS</b><span>优选分流控制台</span></div>
     </div>
     <nav id="nav">
-      <a data-view="overview" class="active"><i></i><span>概况</span></a>
+      <a data-view="dashboard" class="active"><i></i><span>仪表盘</span></a>
+      <a data-view="overview"><i></i><span>概况</span></a>
       <a data-view="diag"><i></i><span>监测</span></a>
       <a data-view="logs"><i></i><span>日志</span></a>
       <a data-view="config"><i></i><span>配置</span></a>
       <a data-view="source"><i></i><span>源</span></a>
-      <a data-view="dl"><i></i><span>下载器</span></a>
     </nav>
     <div class="side-foot">
       <a class="sflink" id="sideTheme"><i></i><span>外观设置</span><em id="sideThemeVal">暗</em></a>
@@ -1133,34 +1135,6 @@
           <span class="pill" style="margin-left:auto">
             <button class="btn primary" id="btnRunAll">立即测试</button>
           </span>
-        </div>
-
-        <!-- Technitium 风格仪表盘：数据全部来自 /api/qlog，不改后端 -->
-        <div class="dash" id="dashBoard">
-          <div class="dash-bar">
-            <h3 style="margin:0">查询仪表盘 <span class="hint" style="font-weight:400;margin-left:6px">基于最近查询日志</span></h3>
-            <div class="dash-range" id="dashRange">
-              <button data-min="15" class="on">最近 15 分钟</button>
-              <button data-min="60">最近 1 小时</button>
-              <button data-min="360">最近 6 小时</button>
-              <button data-min="1440">最近 24 小时</button>
-            </div>
-          </div>
-          <div class="kpis" id="dashKpis"></div>
-          <div class="card">
-            <div class="flexhead"><h3>查询速率趋势</h3><span class="hint" style="margin:0" id="dashTrendHint">每分钟查询数</span></div>
-            <div class="dc-chart" id="dashTrend"></div>
-          </div>
-          <div class="dc-3">
-            <div class="card"><h3>查询类型分布</h3><div class="dc-donut" id="dashType"></div></div>
-            <div class="card"><h3>应答来源分布</h3><div class="dc-donut" id="dashSrc"></div></div>
-            <div class="card"><h3>查询状态分布</h3><div class="dc-donut" id="dashStatus"></div></div>
-          </div>
-          <div class="dc-3">
-            <div class="card"><h3>Top 查询域名</h3><div class="dc-top" id="dashTopDomain"></div></div>
-            <div class="card"><h3>Top 客户端</h3><div class="dc-top" id="dashTopClient"></div></div>
-            <div class="card"><h3>Top 慢查询</h3><div class="dc-top" id="dashTopSlow"></div></div>
-          </div>
         </div>
 
         <!-- 运行信息：清单、上游、版本三块。
@@ -1214,6 +1188,38 @@
         </div>
 
         <div class="grid route" id="routeCards" style="margin-top:14px"></div>
+
+      </section>
+
+      <!-- 仪表盘（独立首页，白底浅色风格） -->
+      <section class="view" id="view-dashboard">
+        <!-- Technitium 风格仪表盘：数据全部来自 /api/qlog，不改后端 -->
+        <div class="dash" id="dashBoard">
+          <div class="dash-bar">
+            <h3 style="margin:0">查询仪表盘 <span class="hint" style="font-weight:400;margin-left:6px">基于最近查询日志</span></h3>
+            <div class="dash-range" id="dashRange">
+              <button data-min="15" class="on">最近 15 分钟</button>
+              <button data-min="60">最近 1 小时</button>
+              <button data-min="360">最近 6 小时</button>
+              <button data-min="1440">最近 24 小时</button>
+            </div>
+          </div>
+          <div class="kpis" id="dashKpis"></div>
+          <div class="card">
+            <div class="flexhead"><h3>查询速率趋势</h3><span class="hint" style="margin:0" id="dashTrendHint">每分钟查询数</span></div>
+            <div class="dc-chart" id="dashTrend"></div>
+          </div>
+          <div class="dc-3">
+            <div class="card"><h3>查询类型分布</h3><div class="dc-donut" id="dashType"></div></div>
+            <div class="card"><h3>应答来源分布</h3><div class="dc-donut" id="dashSrc"></div></div>
+            <div class="card"><h3>查询状态分布</h3><div class="dc-donut" id="dashStatus"></div></div>
+          </div>
+          <div class="dc-3">
+            <div class="card"><h3>Top 查询域名</h3><div class="dc-top" id="dashTopDomain"></div></div>
+            <div class="card"><h3>Top 客户端</h3><div class="dc-top" id="dashTopClient"></div></div>
+            <div class="card"><h3>Top 慢查询</h3><div class="dc-top" id="dashTopSlow"></div></div>
+          </div>
+        </div>
 
       </section>
 
@@ -1863,7 +1869,7 @@
       pass: p1
     }}).then(function(){
       $("#forceMask").classList.add("hide");
-      hideLogin(); boot(); switchView("overview");
+      hideLogin(); boot(); switchView("dashboard");
       toast("密码已修改，之后用新密码登录");
     }).catch(function(ex){ err.textContent = ex.message; });
   });
@@ -1907,7 +1913,11 @@
     var sv = $("#sideThemeVal"); if (sv) sv.textContent = THEME_LABEL[t];
     localStorage.setItem("pref_theme", t);
   }
-  var curTheme = localStorage.getItem("pref_theme") || "dark";
+  var curTheme = localStorage.getItem("pref_theme") || "light";
+  if (!localStorage.getItem("pref_theme_migrated")) {
+    curTheme = "light"; localStorage.setItem("pref_theme", "light");
+    localStorage.setItem("pref_theme_migrated", "1");
+  }
   applyTheme(curTheme);
   function cycleTheme(){
     curTheme = THEMES[(THEMES.indexOf(curTheme) + 1) % THEMES.length];
@@ -1924,14 +1934,15 @@
     $$(".view").forEach(function(s){ s.classList.remove("active"); });
     var el = document.getElementById("view-" + v);
     if (el) el.classList.add("active");
-    var titles = {overview:"概况",diag:"监测",logs:"日志",config:"配置",source:"源",dl:"下载器"};
+    var titles = {dashboard:"仪表盘",overview:"概况",diag:"监测",logs:"日志",config:"配置",source:"源",dl:"下载器"};
     $("#viewTitle").textContent = titles[v] || v;
     clearTimers();
     speedIdle();
     if (v === "logs") { fitLogBox(); loadLogs(); state.timers.push(setInterval(loadLogs, 3000)); }
     if (v === "source") { loadSources(); loadLists(); }
     if (v === "config") { loadStatus(); loadSchedule(); }
-    if (v === "overview") { window._dashLast = 0; loadStatus(); state.timers.push(setInterval(loadStatus, 5000)); }
+    if (v === "dashboard") { window._dashLast = Date.now(); loadStatus(); renderDashboard(state.settings); state.timers.push(setInterval(loadStatus, 5000)); }
+    if (v === "overview") { loadStatus(); state.timers.push(setInterval(loadStatus, 5000)); }
     if (v === "diag") { diagUpFetch(false); }
     if (v === "dl") { dlLoadAll(); state.timers.push(setInterval(dlLoadReport, 30000)); }
   }
@@ -2740,12 +2751,12 @@
       upRenderScan(s.doh_scan);
       loadQLive();
       loadCache();
-      // 仪表盘较重（拉 4000 条明细），节流到 15 秒一次，且仅在概况页可见时刷新
+      // 仪表盘较重（拉 4000 条明细），节流到 15 秒一次，且仅在仪表盘页可见时刷新
       var now = Date.now();
       if (window._dashLast === undefined || now - window._dashLast > 15000) {
         window._dashLast = now;
-        var ov = $("#view-overview");
-        if (ov && ov.classList.contains("active")) renderDashboard(s);
+        var dv = $("#view-dashboard");
+        if (dv && dv.classList.contains("active")) renderDashboard(s);
       }
     }).catch(function(){});
   }
@@ -4665,7 +4676,7 @@
     if (r.status === 401) { showLogin(); return; }
     return r.json().then(function(j){
       if (j && j.auth && j.auth.default_pass) { showForce(j.auth.user); return; }
-      hideLogin(); boot(); switchView("overview");
+      hideLogin(); boot(); switchView("dashboard");
     });
   }).catch(function(){ showLogin(); });
   /* ---------- GitHub Token（MP 风格：重新授权 / 解除授权 + 手动添加） ---------- */
