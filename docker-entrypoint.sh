@@ -31,7 +31,7 @@ fi
 
 # ---------- 初始化运行数据（只在不存在时创建，绝不覆盖用户数据）----------
 [ -f "$DATA_DIR/prefs/all.hosts" ] || : > "$DATA_DIR/prefs/all.hosts"
-# *.cloudflare.com 通配优选文件（cf 路运行时写入；非 .hosts 后缀，避开自检过滤）
+# *.cloudflare.com wildcard hosts (written by cf route; .txt avoids self-check filter)
 [ -f "$DATA_DIR/cf_wildcard.txt" ] || : > "$DATA_DIR/cf_wildcard.txt"
 
 # static.hosts：翻译/静态钉子（registry.linkease.net 等本地服务地址、翻译依赖域

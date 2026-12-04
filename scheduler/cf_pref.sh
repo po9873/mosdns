@@ -40,20 +40,17 @@ if [ -x /app/bin/cft/cfst ] && [ "${CFST_SKIP:-0}" != "1" ]; then
 fi
 run_route "cf" "$CFST_SEED" 443
 
-# ---- *.cloudflare.com 通配映射 --------------------------------------------
-# mosdns hosts 插件支持 domain:example.com（主域+全部子域），但本项目的
-# merge_hosts / watchdog / entrypoint 自检正则只认纯域名，通配行会被过滤掉。
-# 所以写到独立文件 /data/cf_wildcard.txt（非 prefs 目录、非 .hosts 后缀），
-# 由 config.yaml 的 pref_hosts 直接载入，不经过 merge_hosts / entrypoint 自检 / 看门狗。
-# IP 与本轮 cf 优选结果一致。
+# ---- *.cloudflare.com wildcard mapping ----
+# mosdns hosts supports domain:example.com (domain + all subdomains), but this
+# project's merge_hosts / watchdog / entrypoint validators only accept plain
+# domains and would drop a domain: line. Write to a standalone .txt file loaded
+# directly by config.yaml pref_hosts (not under prefs/, not .hosts suffix).
 cf_hosts="$PREF_DIR/cf.hosts"
 cf_wild="$DATA_DIR/cf_wildcard.txt"
 if [ -s "$cf_hosts" ]; then
-  # cf.hosts 首行 = "cloudflare.com ip1 ip2 ..."；取该行的全部 IP
   cf_ips=$(awk 'NR==1{for(i=2;i<=NF;i++) printf "%s ", $i}' "$cf_hosts" | sed 's/ *$//')
   if [ -n "$cf_ips" ]; then
-    printf 'domain:cloudflare.com %s\n' "$cf_ips" > "$cf_wild.tmp" \
-      && mv "$cf_wild.tmp" "$cf_wild"
-    log "cf: 已写入 *.cloudflare.com 通配映射（$cf_ips）"
+    printf 'domain:cloudflare.com %s\n' "$cf_ips" > "$cf_wild.tmp" && mv "$cf_wild.tmp" "$cf_wild"
+    log "cf: wrote *.cloudflare.com wildcard mapping ($cf_ips)"
   fi
 fi

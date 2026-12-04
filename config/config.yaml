@@ -27,7 +27,7 @@ plugins:
       files:
         - /data/static.hosts
         - /data/prefs/all.hosts
-        # *.cloudflare.com 通配优选（cf 路写入；独立文件 .txt，避开 prefs 自检/看门狗的纯域名正则过滤）
+        # *.cloudflare.com wildcard (written by cf route; .txt avoids prefs self-check filter)
         - /data/cf_wildcard.txt
 
   # ---- DNS 缓存（条数上限由 PREF_CACHE_SIZE 注入；控制台可一键清空）----
