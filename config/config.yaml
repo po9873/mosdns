@@ -27,6 +27,8 @@ plugins:
       files:
         - /data/static.hosts
         - /data/prefs/all.hosts
+        # *.cloudflare.com 通配优选（cf 路写入；独立文件 .txt，避开 prefs 自检/看门狗的纯域名正则过滤）
+        - /data/cf_wildcard.txt
 
   # ---- DNS 缓存（条数上限由 PREF_CACHE_SIZE 注入；控制台可一键清空）----
   # dump_file 让缓存落盘，重启后仍能复用；控制台「缓存与日志」可看到条数并清空。
