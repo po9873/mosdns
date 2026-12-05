@@ -45,12 +45,15 @@ run_route "cf" "$CFST_SEED" 443
 # project's merge_hosts / watchdog / entrypoint validators only accept plain
 # domains and would drop a domain: line. Write to a standalone .txt file loaded
 # directly by config.yaml pref_hosts (not under prefs/, not .hosts suffix).
-cf_hosts="$PREF_DIR/cf.hosts"
 cf_wild="$DATA_DIR/cf_wildcard.txt"
-if [ -s "$cf_hosts" ]; then
-  cf_ips=$(awk 'NR==1{for(i=2;i<=NF;i++) printf "%s ", $i}' "$cf_hosts" | sed 's/ *$//')
-  if [ -n "$cf_ips" ]; then
-    printf 'domain:cloudflare.com %s\n' "$cf_ips" > "$cf_wild.tmp" && mv "$cf_wild.tmp" "$cf_wild"
-    log "cf: wrote *.cloudflare.com wildcard mapping ($cf_ips)"
-  fi
+# FIX: cf.hosts first line is the official DNS answer, not the preferred IP.
+# Take verified preferred IPv4 from cf.state.json so *.cloudflare.com really
+# resolves to the optimized edge. Fallback to cf.hosts only if state is empty.
+cf_ips=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(" ".join(x["ip"] for x in d.get("selected",[]) if x.get("verify")=="ok" and ":" not in x["ip"]))' "$PREF_DIR/cf.state.json" 2>/dev/null)
+if [ -z "$cf_ips" ]; then
+  cf_ips=$(awk 'NR==1{for(i=2;i<=NF;i++) printf "%s ", $i}' "$PREF_DIR/cf.hosts" | sed 's/ *$//')
+fi
+if [ -n "$cf_ips" ]; then
+  printf 'domain:cloudflare.com %s\n' "$cf_ips" > "$cf_wild.tmp" && mv "$cf_wild.tmp" "$cf_wild"
+  log "cf: wrote *.cloudflare.com wildcard mapping (preferred: $cf_ips)"
 fi
