@@ -1517,12 +1517,28 @@ WD_CONC = int(os.environ.get("PREF_WD_CONC", "12"))
 from concurrent.futures import ThreadPoolExecutor, as_completed  # noqa: E402
 
 
+def _wd_is_cn(ip):
+    # wd_cn_guard_v1: google/gt 真实节点从不在中国大陆
+    try:
+        import ipaddress as _ipa
+        _a = _ipa.ip_address(str(ip).strip('[]'))
+        _pf = os.path.join(DATA_DIR, 'china_ip.txt')
+        with open(_pf, encoding='utf-8', errors='replace') as _f:
+            _cn = [_ipa.ip_network(l.strip(), strict=False) for l in _f
+                   if l.strip() and not l.startswith('#')]
+        return any(_a in _n for _n in _cn)
+    except Exception:
+        return False
+
 def health(ip, domain, route):
     """101 容器内按真实浏览器判据探一次。
 
     https_probe 对 <4KB 的响应不算速度、<32KB 的样本标 est=True（不可信），
     所以只拿可信样本判「慢到打不开」，不会误杀 API / 401 这类小页面。
     """
+    # wd_cn_guard_v1: google/gt 大陆 IP 一律判假
+    if route in ("google", "gt") and _wd_is_cn(ip):
+        return (False, "cn_hijack", None, None)
     # Fastly 资源域（avatars/raw/objects/pkg-containers/...）根路径本来就回
     # 400/403/404，通用判据把 400 一律判 blocked；而 GitHub 主站边缘对它们
     # 回 301（path="/" 时又不严格判跳转）反而算「能用」。结果守护把真边缘

@@ -24,6 +24,33 @@ sys.path.insert(0, "/app/scheduler/lib")
 import watchdog as wd  # noqa: E402
 
 DATA_DIR = os.environ.get("PREF_DATA_DIR", "/data")
+
+# ---- google_cn_guard_v1 ---------------------------------------------------
+# google 是境外服务，正常节点IP绝不该落在中国大陆段。
+# 若钉子是国内IP，说明是运营商劫持/反代节点——它会返回一个含 <title>Google
+# 的假页面，骗过 https_probe 的正文判据，于是粘滞守卫一直判「能用」，
+# 12-08 写入的假钉子从此再不会被重选（CloudflareSpeedTest 测出的真IP全被丢弃）。
+# 这里对 google 路加归属校验：国内IP一律判坏，强制走重选、让工具结果生效。
+import ipaddress as _ipaddr
+_CN_NETS_G = None
+def _is_cn_ip_g(ip):
+    global _CN_NETS_G
+    if _CN_NETS_G is None:
+        nets = []
+        try:
+            with open(os.path.join(DATA_DIR, "china_ip.txt"), encoding="utf-8", errors="replace") as f:
+                for ln in f:
+                    ln = ln.strip()
+                    if ln and not ln.startswith("#"):
+                        try: nets.append(_ipaddr.ip_network(ln, strict=False))
+                        except Exception: pass
+        except Exception: pass
+        _CN_NETS_G = nets
+    try:
+        a = _ipaddr.ip_address(str(ip or "").strip("[]"))
+        return any(a in n for n in _CN_NETS_G)
+    except Exception:
+        return False
 PREF_DIR = os.path.join(DATA_DIR, "prefs")
 HEAL_TS = os.path.join(DATA_DIR, ".sticky_heal_ts")
 HEAL_GAP = 20  # 单路补位已经很便宜，别把后面几路的坏 IP 压到下一轮
@@ -73,7 +100,10 @@ def cached(items):
 def check_one(dom, ip, route="auto"):
     key = (route, dom, ip)
     res = wd._batch_health([key])
-    return bool(res.get(key, (False, "fail", None, None))[0])
+    ok = bool(res.get(key, (False, "fail", None, None))[0])
+    if ok and route in ("google", "gt") and _is_cn_ip_g(ip):
+        ok = False  # google_cn_guard_v1
+    return ok
 
 
 def heal_if_due(route, nbad):
@@ -136,6 +166,9 @@ def main():
     bad = []
     for key in items:
         ok, st, _ms, _sp = res.get(key, (False, "fail", None, None))
+        # google 路：境内IP = 劫持节点，判坏（google_cn_guard_v1）
+        if ok and route in ("google", "gt") and _is_cn_ip_g(key[2]):
+            ok, st = False, "cn_hijack"
         if not ok:
             bad.append("%s@%s(%s)" % (key[2], key[1], st))
 

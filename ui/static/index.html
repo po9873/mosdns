@@ -1532,13 +1532,13 @@
 
         <div class="card" style="margin-top:16px">
           <h3>手动添加上游</h3>
-          <p class="sub">知道某个能用的公共 DoH？贴进来就进候选池，下一轮扫描会自动测它——能用的留在这里，连续两次都测不通的会被直接删掉（不是只标个「不通」）。</p>
+          <p class="sub">支持 DoH（https://域名/dns-query）和传统 DNS（纯 IP，如 114.114.114.114，可带 :53）两种格式。贴进来就进候选池，下一轮扫描自动测速——能用的留下，连续两轮测不通的会被删掉。</p>
           <div class="inline-form">
             <select id="upAddSide" style="max-width:120px">
               <option value="local">国内</option>
               <option value="remote" selected>国外</option>
             </select>
-            <input id="upAddLine" placeholder="https://dns.example.com/dns-query 或 https://x/y 1.2.3.4">
+            <input id="upAddLine" placeholder="114.114.114.114 或 https://dns.example.com/dns-query">
             <button class="btn primary" id="btnUpAdd">添加</button>
           </div>
           <div id="upAddMsg" class="upfoot"></div>
@@ -4566,12 +4566,12 @@
     else if (speedNextTimer) { clearTimeout(speedNextTimer); speedNextTimer = null; }
   });
 
-  // 手动添加上游：贴一条 DoH 地址进候选池，下一轮扫描就会测它
+  // 手动添加上游：贴 DoH 或纯 IP 进候选池，下一轮扫描就会测它（ui_upstream_msg_v1）
   $("#btnUpAdd").addEventListener("click", function(){
     var line = ($("#upAddLine").value || "").trim();
     var side = $("#upAddSide").value;
     var msg = $("#upAddMsg");
-    if (!line) { msg.textContent = "先贴一条地址，例如 https://dns.example.com/dns-query"; return; }
+    if (!line) { msg.textContent = "先贴一条地址，例如 114.114.114.114 或 https://dns.example.com/dns-query"; return; }
     msg.textContent = "添加中…";
     api("/api/upstreams/add", {method: "POST", body: {side: side, line: line}}).then(function(r){
       if (r && r.already) { msg.textContent = "这条已经在候选池里了，不用重复加。"; return; }

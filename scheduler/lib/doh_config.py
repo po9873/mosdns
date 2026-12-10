@@ -48,6 +48,15 @@ def _strip_port(dial):
 def yaml_block(entries):
     """entries: ["https://host/path"] 或 ["https://host/path 1.2.3.4"]，
     生成与 entrypoint 探测输出同格式的 YAML 片段（8 空格缩进）。"""
+    import socket as _s
+    def _is_plain_ip(x):
+        if "://" in x: return False
+        for fam in (_s.AF_INET, _s.AF_INET6):
+            try:
+                _s.inet_pton(fam, x.strip("[]")); return True
+            except Exception:
+                pass
+        return False
     out = []
     for e in entries:
         parts = str(e).split()
@@ -55,6 +64,10 @@ def yaml_block(entries):
             continue
         url = parts[0]
         boot = parts[1] if len(parts) > 1 else ""
+        if _is_plain_ip(url):
+            # 传统 DNS：mosdns forward 用 udp://IP:53
+            out.append('        - addr: "udp://%s:53"' % url)
+            continue
         out.append('        - addr: "%s"' % url)
         if boot:
             out.append('          dial_addr: "%s:443"' % boot)

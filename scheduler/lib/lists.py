@@ -447,6 +447,19 @@ def _commit(name, spec, items, source_desc):
             os.replace(dst, dst + ".bak")
         except Exception:
             pass
+    # list_custom_v1: 保留用户自定义追加条目，自动更新不覆盖
+    try:
+        custom = dst + ".custom"
+        if os.path.isfile(custom):
+            with open(custom, encoding="utf-8", errors="replace") as _cf:
+                extra = [l.rstrip("\n") for l in _cf
+                         if l.strip() and not l.lstrip().startswith("#")]
+            if extra:
+                with open(tmp, "a", encoding="utf-8") as _tf:
+                    for _l in extra:
+                        _tf.write(_l + "\n")
+    except Exception:
+        pass
     os.replace(tmp, dst)
     meta = {
         "status": "ok",

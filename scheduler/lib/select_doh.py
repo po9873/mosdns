@@ -31,6 +31,12 @@ def parse(line):
     return url, boot
 
 def host_of(url):
+    m = re.match(r"^(udp|tcp|tls)://([^/]+)", url)
+    if m:
+        return m.group(2), None
+    # 纯 IP -> 当 udp
+    if "://" not in url:
+        return url, None
     m = re.match(r"https?://([^/]+)(/.*)?$", url)
     if not m:
         return None, None
@@ -50,8 +56,22 @@ def probe(url, boot, test_domain, timeout):
     ip = boot or host
     body = dns_query(test_domain)
     t0 = time.time()
+    is_udp = (url.startswith("udp://") or "://" not in url)
     s = None
     try:
+        if is_udp:
+            s = socket.socket(socket.AF_INET if "." in ip else socket.AF_INET6, socket.SOCK_DGRAM)
+            s.settimeout(timeout)
+            s.connect((ip, 53))
+            s.sendall(body)
+            data = s.recv(4096)
+            dt = (time.time() - t0) * 1000.0
+            if len(data) >= 12:
+                rcode = data[3] & 0xF
+                ancount = (data[6] << 8) | data[7]
+                if rcode == 0 and ancount >= 1:
+                    return True, dt
+            return False, None
         ctx = ssl._create_unverified_context()  # 跳过证书：用 IP/自签时证书必然对不上
         s = socket.socket()
         s.settimeout(timeout)
@@ -62,7 +82,7 @@ def probe(url, boot, test_domain, timeout):
             "Content-Type: application/dns-message\r\n"
             "Accept: application/dns-message\r\n"
             "Content-Length: %d\r\nConnection: close\r\n\r\n"
-        ) % (path, host, len(body))
+        ) % (path or "/dns-query", host, len(body))
         ss.sendall(req.encode() + body)
         data = b""
         while True:
@@ -73,13 +93,11 @@ def probe(url, boot, test_domain, timeout):
             if len(data) > 8192:
                 break
         dt = (time.time() - t0) * 1000.0
-        # 严格判定：必须是「真的能解析」的上游，而不是只要回了个 HTTP 200。
         head, _, payload = data.partition(b"\r\n\r\n")
         if b" 200" not in head.split(b"\r\n")[0]:
             return False, None
         if len(payload) >= 12:
-            flags = (payload[2] << 8) | payload[3]
-            rcode = flags & 0xF
+            rcode = payload[3] & 0xF
             ancount = (payload[6] << 8) | payload[7]
             if rcode == 0 and ancount >= 1:
                 return True, dt
@@ -135,7 +153,12 @@ def main():
         chosen = [{"url": u, "boot": b, "ms": 0}]
 
     for r in chosen:
-        print('        - addr: "%s"' % r["url"])
+        _u = r["url"]
+        if _u.startswith("udp://") or "://" not in _u:
+            _h = _u.split("://", 1)[-1]
+            print('        - addr: "udp://%s"' % (_h if ":" in _h else _h + ":53"))
+            continue
+        print('        - addr: "%s"' % _u)
         if r["boot"]:
             # mosdns 的 bootstrap 是「用来解析域名的 DNS 服务器」，不是「连接用的 IP」。
             # 要让「SNI 用域名、实际连指定 IP」必须用 dial_addr（实测 bootstrap 会导致

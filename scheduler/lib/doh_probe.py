@@ -246,6 +246,50 @@ def _429_burst(ip, host, port, scheme, path, timeout, n=4):
     with ThreadPoolExecutor(max_workers=n) as ex:
         return any(ex.map(lambda _: one(), range(n)))
 
+def _udp_probe(host, port, scheme, qname, timeout):
+    """对传统 DNS(udp/tcp/tls) 发一条 wire 查询，校验 rcode=0 且有 answer。"""
+    t0 = time.time()
+    sock = None
+    try:
+        body, qid = _wire_query(qname)
+        if scheme in ("udp", "tcp"):
+            sock = socket.socket(socket.AF_INET if "." in host else socket.AF_INET6,
+                                 socket.SOCK_DGRAM if scheme == "udp" else socket.SOCK_STREAM)
+            sock.settimeout(timeout)
+            sock.connect((host, port))
+            if scheme == "udp":
+                sock.sendall(body)
+                data = sock.recv(4096)
+            else:
+                sock.sendall(struct.pack(">H", len(body)) + body)
+                ln = struct.unpack(">H", sock.recv(2))[0]
+                data = sock.recv(ln)
+        else:  # tls
+            ctx = ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            raw = socket.create_connection((host, port), timeout=timeout)
+            sock = ctx.wrap_socket(raw, server_hostname=host)
+            sock.settimeout(timeout)
+            sock.sendall(struct.pack(">H", len(body)) + body)
+            ln = struct.unpack(">H", sock.recv(2))[0]
+            data = sock.recv(ln)
+        ms = int((time.time() - t0) * 1000)
+        if len(data) >= 12:
+            rcode = data[3] & 0xF
+            ancount = (data[6] << 8) | data[7]
+            if rcode == 0 and ancount >= 1:
+                return True, "", rcode, ancount, ms
+            return False, "rcode=%d" % rcode, rcode, ancount, ms
+        return False, "响应过短", None, 0, ms
+    except Exception as e:
+        return False, "%s: %s" % (scheme, getattr(e, "strerror", None) or e), None, 0, int((time.time()-t0)*1000)
+    finally:
+        try:
+            if sock is not None: sock.close()
+        except Exception:
+            pass
+
 def probe(entry, qname=DEFAULT_QNAME, timeout=DEFAULT_TIMEOUT):
     """探测一条上游，永远返回 dict，不抛异常。
 
@@ -260,7 +304,28 @@ def probe(entry, qname=DEFAULT_QNAME, timeout=DEFAULT_TIMEOUT):
     parts = line.split()
     url = parts[0]
     boot = parts[1].strip("[]") if len(parts) > 1 else ""
+    # 传统 DNS：udp://IP:53 / tcp://... 或纯 IP -> 走 UDP 探测
+    plain_ip = False
+    if "://" not in url:
+        hp = url
+        if hp.count(":") == 1 and not hp.startswith("["):
+            h, p = hp.rsplit(":", 1)
+            if p.isdigit(): hp = h
+        for fam in (socket.AF_INET, socket.AF_INET6):
+            try:
+                socket.inet_pton(fam, hp.strip("[]")); plain_ip = True; break
+            except Exception:
+                pass
+        if plain_ip:
+            url = "udp://" + url if ":" not in url.rsplit("/",1)[-1] or url.startswith("[") else url
     u = urlparse(url)
+    if u.scheme in ("udp", "tcp", "tls") and u.hostname:
+        host = u.hostname
+        port = u.port or (853 if u.scheme == "tls" else 53)
+        ok, err, rcode, ans, ms = _udp_probe(host, port, u.scheme, qname, timeout)
+        res.update({"ok": ok, "err": "" if ok else err, "host": host,
+                    "ip": host, "rcode": rcode, "answers": ans, "ms": ms})
+        return res
     if u.scheme not in ("https", "http") or not u.hostname:
         res["err"] = "不是合法的 DoH 地址（需 http(s)://主机/路径）"
         return res

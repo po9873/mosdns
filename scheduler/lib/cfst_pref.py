@@ -29,6 +29,50 @@ import subs  # noqa: E402
 DATA = os.environ.get("DATA_DIR", "/data")
 CFST = "/app/bin/cft/cfst"
 
+# cfst_cnfilter_v1: google 路绝不接受中国大陆 IP（劫持/反代页伪造 <title>Google 骗过 HTTPing）
+import ipaddress as _ipaddr
+_CN_NETS_CACHE = None
+
+def _load_cn_nets():
+    global _CN_NETS_CACHE
+    if _CN_NETS_CACHE is None:
+        nets = []
+        p = os.path.join(DATA, "china_ip.txt")
+        try:
+            with open(p, encoding="utf-8", errors="replace") as f:
+                for ln in f:
+                    ln = ln.strip()
+                    if not ln or ln.startswith("#"):
+                        continue
+                    try:
+                        nets.append(_ipaddr.ip_network(ln, strict=False))
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+        _CN_NETS_CACHE = nets
+    return _CN_NETS_CACHE
+
+def _is_cn_ip(ip):
+    try:
+        a = _ipaddr.ip_address(str(ip).strip("[]"))
+    except Exception:
+        return False
+    return any(a in n for n in _load_cn_nets())
+
+def _filter_cn(ips, route):
+    """google 路剔除大陆 IP，杜绝假钉子源头污染（cfst_cnfilter_v1）。"""
+    if route != "google":
+        return ips
+    kept = [ip for ip in ips if not _is_cn_ip(ip)]
+    dropped = len(ips) - len(kept)
+    if dropped:
+        try:
+            print("cfst_cnfilter: %s 路剔除 %d 个中国大陆 IP" % (route, dropped))
+        except Exception:
+            pass
+    return kept
+
 # 每路自己的测速地址（HTTPing 时的 -url / SNI / Host）、种子主域名与原始种子。
 # ttl=0 表示每轮都测（cf 路保留旧行为、面板时间会一直刷新）；其它路 6 小时。
 ROUTES = {
@@ -146,7 +190,7 @@ def collect_ips(route, cfg):
             continue
         seen.add(ip)
         out.append(ip)
-    return out[:limit]
+    return _filter_cn(out[:limit], route)  # cfst_cnfilter_v1
 
 
 def measure(route, cfg, ips, httping):
@@ -250,6 +294,7 @@ def run(route):
         ranked, cost2, mode = measure(route, cfg, ips, False)
         cost = round(cost + cost2, 1)
     ranked = ranked[:int(os.environ.get("CFST_TOP", cfg["top"]))]
+    ranked = _filter_cn(ranked, route)  # cfst_cnfilter_v1 双保险
     # 工具对某些路的 HTTPing 判据太严（imdb 202 空响应、TMDB 403 挑战页），
     # 排序结果可能只剩 2 个，坏一个就没得补。不足 6 个时从本路候选池再取
     # 一批，用 101 同一套严格判据实测，通过的追加到后面；工具排出来的仍

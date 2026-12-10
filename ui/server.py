@@ -1351,10 +1351,22 @@ DOH_SELECT = "/app/scheduler/lib/select_doh.py"
 
 
 def _doh_line_ok(u):
-    """一条上游只做最基本的合法性判断：必须 https/http，主机名或 IP 都能过。"""
-    if not re.match(r"^https?://[A-Za-z0-9_.:\[\]-]{1,253}(/\S*)?$", u):
-        return False
-    return True
+    """上游合法性：DoH(https/http) 或 传统 DNS(纯 IP[:port] / udp|tcp|tls://...)。 # udp_srv_validate_v1"""
+    u = str(u or "").strip()
+    if re.match(r"^https?://[A-Za-z0-9_.:\[\]-]{1,253}(/\S*)?$", u):
+        return True
+    if re.match(r"^(udp|tcp|tls)://[A-Za-z0-9_.:\[\]-]{1,253}$", u):
+        return True
+    hp = u
+    if hp.count(":") == 1 and not hp.startswith("["):
+        h, prt = hp.rsplit(":", 1)
+        if prt.isdigit(): hp = h
+    for fam in (socket.AF_INET, socket.AF_INET6):
+        try:
+            socket.inet_pton(fam, hp.strip("[]")); return True
+        except Exception:
+            pass
+    return False
 
 
 def _yaml_doh_block(entries):
@@ -2961,7 +2973,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": "地址不能为空"})
             toks = line.split()
             if not _doh_line_ok(toks[0]):
-                return self._send(400, {"error": "地址不合法：%s（要是 https://域名/dns-query 这种）" % toks[0]})
+                return self._send(400, {"error": "地址不合法：%s（支持 https://域名/dns-query 或传统 DNS 纯 IP 如 114.114.114.114[:53]）" % toks[0]})
             path_c = os.path.join(DATA_DIR, "doh_%s_candidates.txt" % side)
             try:
                 with open(path_c, encoding="utf-8") as f:

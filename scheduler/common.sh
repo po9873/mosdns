@@ -232,6 +232,44 @@ filter_bad_ips() {
   sub_cli filter
 }
 
+# batch_cn_filter_v1: google/gt 路绝不接受中国大陆 IP（劫持页能伪造 <title>Google
+# 骗过 HTTPS 判据）。所有候选进 https_probe 前必过此关，从根上杜绝假钉子。
+filter_cn_for_route() {
+  local route="$1"
+  if [ "$route" != "google" ] && [ "$route" != "gt" ]; then
+    cat; return 0
+  fi
+  # 用临时文件中转，避免 heredoc 抢占 stdin 导致读到空
+  local tf
+  tf=$(mktemp)
+  cat > "$tf"
+  python3 - "$PREF_DIR/../china_ip.txt" "$tf" <<'PY'
+import sys, ipaddress as ipa
+nets = []
+try:
+    for l in open(sys.argv[1], encoding="utf-8", errors="replace"):
+        l = l.strip()
+        if l and not l.startswith("#"):
+            try: nets.append(ipa.ip_network(l, strict=False))
+            except Exception: pass
+except Exception:
+    pass
+for ln in open(sys.argv[2], encoding="utf-8", errors="replace"):
+    p = ln.split()
+    if not p:
+        continue
+    ip = p[0]
+    try:
+        a = ipa.ip_address(ip.strip("[]"))
+        if any(a in n for n in nets):
+            continue
+    except Exception:
+        pass
+    sys.stdout.write(ln)
+PY
+  rm -f "$tf"
+}
+
 # ---------- 结果落盘 ----------
 # 自动发现的域名（dom_watch 从查询日志里捞的「该走优选但漏了」的）逐 IP 校验，
 # 合格的输出「域名 ip...」行。write_route（整文件重写）与稳定模式补映射共用。
@@ -455,6 +493,15 @@ DOM_RE = re.compile(r"^(?=.{1,253}$)([a-z0-9_]([a-z0-9_-]*[a-z0-9])?\.)+[a-z]{2,
 # 它们对自己的域名（api.github.com /rate_limit=200）是好的，按域名豁免。
 banned = set()
 exempt = {}
+# merge_cn_guard_v1: 预加载大陆 IP 段
+any_net = []
+try:
+    for _l in open("/data/china_ip.txt", encoding="utf-8", errors="replace"):
+        _l = _l.strip()
+        if _l and not _l.startswith("#"):
+            try: any_net.append(ipaddress.ip_network(_l, strict=False))
+            except Exception: pass
+except Exception: pass
 try:
     import json as _json, time as _time
     _bl = _json.load(open("/data/blacklist.json"))
@@ -481,6 +528,13 @@ for ln in open(src, encoding="utf-8", errors="replace"):
             break
         if k in banned and dom not in exempt.get(k, []):
             continue
+        # merge_cn_guard_v1: google/gt 域名的大陆 IP 一律剔除（假钉子总闸）
+        if any(g in dom for g in ("google.com","gstatic.com","googleusercontent.com","gvt1.com","gmail.com")):
+            try:
+                if ipaddress.ip_address(k) in any_net:
+                    continue
+            except Exception:
+                pass
         if k in seen:
             continue
         seen.add(k)
@@ -1035,8 +1089,10 @@ run_route() {
              | awk 'NF && !seen[$1]++' )
   fi
 
+  # batch_cn_filter_v1: google/gt 路候选剔除大陆 IP
+  batch=$(printf '%s\n' "$batch" | filter_cn_for_route "$route" | awk 'NF')
   if [ -z "$batch" ]; then
-    log "$route: TCP 探测全部失败"
+    log "$route: TCP 探测全部失败（或全是大陆 IP，已过滤）"
     write_state "$route" "$target" "no_tcp" "" "" 0 0 0
     log "$route: 候选全部 TCP 不通（$(retry_fail "$route" | awk "{print \"第 \"\$1\" 次失败，\"\$2/3600\" 小时后重试\"}")）"
     return 1
