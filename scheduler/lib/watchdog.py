@@ -151,6 +151,7 @@ def is_ip(x):
 # 光看「HTTP 通不通」分不出好坏；而翻译接口有配额，巡检频繁调用会被 429，
 # 反而把好 IP 判成坏的换掉。所以统一看首页标题（<title>Google…）。
 _TRANS_DOMS = ("translate.googleapis.com", "translate.google.com")
+_GT_API_DOMS = ("translate.googleapis.com", "translate.googleusercontent.com", "translate.google.com")
 _GOOGLE_DOMS = ("www.google.com", "www.google.com.hk")
 # TMDB / IMDb 故意不做正文校验：它们前面有 Cloudflare / Amazon 的反爬，
 # 批量探测时会连续返回挑战页，正文里有没有站点字样全凭对方心情，
@@ -186,7 +187,21 @@ def spec_for(domain, route=None):
     用这两种特征判断，既不用调翻译接口（有配额，巡检频繁会被 429 限速），
     也能把「能连但不提供该服务」的节点筛掉。
     """
+    # apis.google.com 的根路径固定 301 到 developers.google.com（跨域），拿 ""
+    # 判会被当假边缘；它真实提供的静态 JS 在 /js/api.js（200）。
+    # gmail.com 根路径固定 301 跳 mail.google.com（跨域，判据当假边缘）。
+    # 它自身支持 /generate_204，用它判活最稳。
+    if domain == "gmail.com":
+        return "/generate_204", None
+    if domain == "apis.google.com":
+        return "/js/api.js", None
     if route and route in _ROUTE_SPEC:
+        # 2026-12-12: gt 路判据是「真实翻译接口返回 hello」，只适用于真正提供该
+        # 接口的域。apis/csp/fonts/translate-pa 这些依赖域被 static_route 归到 gt
+        # 借道补位，却拿同一判据去探 -> 恒判 wrong/slow -> 撤钉，翻译依赖域随即
+        # 走上游污染解析。依赖域只需「通 + 证书对」。
+        if route == "gt" and domain not in _GT_API_DOMS:
+            return "/", None
         return _ROUTE_SPEC[route]
     if domain == "github.com":
         # 2026-11-08 实测：140.82.113.21 / 140.82.114.21 / 140.82.112.22 这类节点
@@ -200,7 +215,9 @@ def spec_for(domain, route=None):
     if domain in _TRANS_DOMS:
         return "/", "translate"
     if domain in _GOOGLE_DOMS:
-        return "/", "<title>Google"
+        # 首页 <title> 随出口地理本地化（实测日文页 -> 恒判 wrong），
+        # 改用 /generate_204：真 Google 边缘固定回 204，且不受语言影响。
+        return "/generate_204", None
     return "/", None
 
 
