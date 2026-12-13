@@ -380,6 +380,11 @@ export PREF_DATA_DIR="$DATA_DIR"
 
 ( sleep 20; exec python3 /app/scheduler/lib/watchdog.py ) &
 
+# ---------- health_guard（统一健康自检：上游真伪/配置漂移/端口/守护存活）----------
+# UI 顶部绿灯只看进程存活，上游全断/假节点/配置漂移都不影响它，只能等人来报障。
+# 这里每分钟自检一次，异常写 /data/health_guard.json 并推企业微信，恢复再推解除。
+( sleep 40; exec python3 /app/scheduler/lib/health_guard.py ) &
+
 # ---------- UI（前台，容器主进程）----------
 export PREF_UI_PORT="$UI_PORT"
 export PREF_DATA_DIR="$DATA_DIR"

@@ -2508,6 +2508,7 @@ class Handler(BaseHTTPRequestHandler):
                 au, _, is_default = load_auth()
                 return self._send(200, {
                     "mosdns": mosdns_alive(),
+                    "health": read_json(os.path.join(DATA_DIR, "health_guard.json"), None),
                     "results": read_results(),
                     "settings": read_json(SETTINGS_FILE, {}),
                     "lists_brief": lists_brief(),

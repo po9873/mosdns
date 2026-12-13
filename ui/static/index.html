@@ -1149,7 +1149,7 @@
         <span class="tb-sub" id="viewSub">基于最近查询日志</span>
       </div>
       <div class="tb-right">
-        <span class="tb-status"><span class="led ok"></span>DNS 运行中</span>
+        <span class="tb-status" id="tbStatus" title="健康自检"><span class="led ok" id="tbStatusLed"></span><span id="tbStatusTxt">自检中</span></span>
         <button class="tb-icon" id="refreshBtn" title="刷新页面" onclick="location.reload()">&#8635;</button>
         <button class="btn" id="themeBtn" title="切换主题">主题：暗</button>
         <button class="btn" id="logoutBtn">退出</button>
@@ -2771,6 +2771,18 @@
     return api("/api/status").then(function(s){
       $("#ledMosdns").className = "led " + (s.mosdns ? "ok" : "bad");
       $("#txtMosdns").textContent = s.mosdns ? "运行中" : "未运行";
+      /* 顶部健康状态：读自检守护结果，异常时不再假装"DNS 运行中" */
+      (function(){
+        var h = s.health, led = $("#tbStatusLed"), txt = $("#tbStatusTxt"), tip = $("#tbStatus");
+        if (!led || !txt || !tip) return;
+        if (!h || !h.status) { led.className = "led"; txt.textContent = "未自检"; tip.title = "健康自检守护未运行"; return; }
+        var lv = h.status;
+        led.className = "led " + (lv === "ok" ? "ok" : (lv === "warn" ? "busy" : "bad"));
+        txt.textContent = lv === "ok" ? "健康" : (lv === "warn" ? "注意" : "异常");
+        var bad = [];
+        try { Object.keys(h.detail || {}).forEach(function(k){ var d=h.detail[k]; if(d.level!=="ok") bad.push(k+"："+d.note); }); } catch(e){}
+        tip.title = "健康自检 " + (h.time || "") + "\n" + (bad.length ? bad.join("\n") : "全部正常") + (h.consecutive_fail ? "\n连续异常 "+h.consecutive_fail+" 轮" : "");
+      })();
       $("#txtRefresh").textContent = new Date().toLocaleTimeString("zh-CN", {hour12:false});
       state.settings = s.settings || {};
       state.results = s.results || {};
