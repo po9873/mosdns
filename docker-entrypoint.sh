@@ -373,6 +373,11 @@ rm -rf "$DATA_DIR/.pref.lock" 2>/dev/null || true
 # ---------- watchdog（盯住 1034，一出现就换 IP）----------
 export PREF_WATCHDOG_SEC="${PREF_WATCHDOG_SEC:-180}"
 export PREF_DATA_DIR="$DATA_DIR"
+# ---------- remote_guard（国外上游兜底：只认返回真实 Google IP 的端点）----------
+# doh_watch 只按 rcode 判通，境内 DoH 抢答的假 IP 也算 ok，守不了国外侧。
+# 这里分钟级探活在用的国外上游 + 备用池，连续失败才换，全断时保持原配置。
+( sleep 30; exec python3 /app/scheduler/lib/remote_guard.py ) &
+
 ( sleep 20; exec python3 /app/scheduler/lib/watchdog.py ) &
 
 # ---------- UI（前台，容器主进程）----------
