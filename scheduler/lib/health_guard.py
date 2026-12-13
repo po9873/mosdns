@@ -406,6 +406,14 @@ def run_once(state):
         new_state["notified_incident"] = False
 
     write_json(STATE, new_state)
+    # 同步一份到静态目录：前端顶部状态直接 fetch /health.json，
+    # 不依赖后端 /api/status 改动（运行中的旧进程也能立即读到）。
+    try:
+        static_h = "/app/ui/static/health.json"
+        if os.path.isdir(os.path.dirname(static_h)):
+            write_json(static_h, new_state)
+    except Exception:
+        pass
     if overall != "ok" or state.get("status") != overall:
         log("自检 %s（连续 %d）: %s" % (overall, consec,
             " ".join("%s=%s" % (k, v["level"]) for k, v in detail.items())))

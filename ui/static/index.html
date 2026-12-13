@@ -2767,22 +2767,36 @@
     });
   }
 
+  /* 顶部健康灯：读 health_guard 守护写的 /health.json（静态文件，实时读）。
+     独立于 /api/status，运行中的旧后端也能立刻显示真实健康态。 */
+  var _healthTopBusy = false;
+  function loadHealthTop(){
+    if (_healthTopBusy) return;
+    var led = $("#tbStatusLed"), txt = $("#tbStatusTxt"), tip = $("#tbStatus");
+    if (!led || !txt || !tip) return;
+    _healthTopBusy = true;
+    fetch("/static/health.json", {cache: "no-store"}).then(function(r){
+      if (!r.ok) throw new Error("no health");
+      return r.json();
+    }).then(function(h){
+      if (!h || !h.status) throw new Error("empty");
+      var lv = h.status;
+      led.className = "led " + (lv === "ok" ? "ok" : (lv === "warn" ? "busy" : "bad"));
+      txt.textContent = lv === "ok" ? "健康" : (lv === "warn" ? "注意" : "异常");
+      var bad = [];
+      try { Object.keys(h.detail || {}).forEach(function(k){ var d=h.detail[k]; if(d.level!=="ok") bad.push(k+"："+d.note); }); } catch(e){}
+      tip.title = "健康自检 " + (h.time || "") + "\n" + (bad.length ? bad.join("\n") : "全部正常") + (h.consecutive_fail ? "\n连续异常 "+h.consecutive_fail+" 轮" : "");
+    }).catch(function(){
+      led.className = "led"; txt.textContent = "未自检"; tip.title = "健康自检守护未运行";
+    }).then(function(){ _healthTopBusy = false; });
+  }
+
   function loadStatus(){
     return api("/api/status").then(function(s){
       $("#ledMosdns").className = "led " + (s.mosdns ? "ok" : "bad");
       $("#txtMosdns").textContent = s.mosdns ? "运行中" : "未运行";
-      /* 顶部健康状态：读自检守护结果，异常时不再假装"DNS 运行中" */
-      (function(){
-        var h = s.health, led = $("#tbStatusLed"), txt = $("#tbStatusTxt"), tip = $("#tbStatus");
-        if (!led || !txt || !tip) return;
-        if (!h || !h.status) { led.className = "led"; txt.textContent = "未自检"; tip.title = "健康自检守护未运行"; return; }
-        var lv = h.status;
-        led.className = "led " + (lv === "ok" ? "ok" : (lv === "warn" ? "busy" : "bad"));
-        txt.textContent = lv === "ok" ? "健康" : (lv === "warn" ? "注意" : "异常");
-        var bad = [];
-        try { Object.keys(h.detail || {}).forEach(function(k){ var d=h.detail[k]; if(d.level!=="ok") bad.push(k+"："+d.note); }); } catch(e){}
-        tip.title = "健康自检 " + (h.time || "") + "\n" + (bad.length ? bad.join("\n") : "全部正常") + (h.consecutive_fail ? "\n连续异常 "+h.consecutive_fail+" 轮" : "");
-      })();
+      /* 顶部健康状态：独立读自检守护写的 /health.json，异常时不再假装"DNS 运行中" */
+      loadHealthTop();
       $("#txtRefresh").textContent = new Date().toLocaleTimeString("zh-CN", {hour12:false});
       state.settings = s.settings || {};
       state.results = s.results || {};
