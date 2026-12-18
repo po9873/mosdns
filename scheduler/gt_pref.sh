@@ -39,6 +39,22 @@ gt_seed="$DATA_DIR/cfst_gt_seed.txt"
 pref_log="${PREF_LOG:-$DATA_DIR/pref.log}"
 gt_extra="$PREF_DIR/.gt.extra"
 
+# 每日一次全量强校验：到点就强制重跑 gt_pin_refresh，不论主用 IP 当前好坏。
+# 目的不是「换掉坏 IP」（那由真翻自检/粘滞守卫负责），而是每天刷新一次
+# .gt.extra 里的「已验证通过 IP 池」——在用节点哪天被限流，守护立刻有现成
+# 备胎精确补位，不会卡在「候选全不过→保留原行不动」而长时间不可用。
+_gt_daily_full() {
+  local stamp="$DATA_DIR/.gt_daily.stamp" today
+  today=$(date +%Y%m%d)
+  [ "$(cat "$stamp" 2>/dev/null)" = "$today" ] && return 1
+  echo "$today" > "$stamp"
+  return 0
+}
+if [ "${PREF_RESELECT:-0}" != "1" ] && _gt_daily_full; then
+  PREF_RESELECT=1
+  log "gt: 每日全量强校验（刷新已验证 IP 池，供自愈补位）"
+fi
+
 # 粘滞守卫：主用 IP 全能用就整路沿用，连 .gt.extra 都不重跑
 if [ "${PREF_RESELECT:-0}" != "1" ] && \
    python3 "$SELF_DIR/lib/sticky_guard.py" gt 2>>"$pref_log" >/dev/null; then
